@@ -49,10 +49,13 @@ function M.update_xp(dt)
 		if M.xp[v.id].easing > 100 then M.xp[v.id].easing = 100 end
 		if (M.xp[v.id].easing == M.xp[v.id].easing_range_total and M.xp[v.id].xp_current >= M.xp[v.id].xp_max) or M.xp[v.id].xp_current >= M.xp[v.id].xp_max and M.xp[v.id].easing >= 100 then
 			M.level_up(v.id)
-		elseif (M.xp[v.id].easing ~= M.xp[v.id].easing_range_total) then
-			if M.xp[v.id].node_clipper ~= nil then
-				M.scale_gui_bar_clipper_size_x(M.xp[v.id].node_clipper, M.xp[v.id].easing / 100, M.xp[v.id].node_clipper_size)
-			end			
+		elseif M.xp[v.id].node_clipper ~= nil then
+			-- Always resize the clipper to the current easing value, including the
+			-- settled frame where easing == easing_range_total. The old guard skipped
+			-- that frame, so a bar that finished on a level boundary (xp_current == 0,
+			-- easing == easing_range_total == 0) kept the full width it reached while
+			-- crossing the boundary, leaving the bar stuck at 100%.
+			M.scale_gui_bar_clipper_size_x(M.xp[v.id].node_clipper, M.xp[v.id].easing / 100, M.xp[v.id].node_clipper_size)
 		end
 		if M.xp[v.id].node_text_xp_current ~= nil then
 			M.xp[v.id].xp_current_visible = math.min(M.xp[v.id].xp_max, xp.update_xp_current_text(M.xp[v.id].node_text_xp_current, M.xp[v.id].xp_current_visible, M.xp[v.id].xp_current, M.xp[v.id].xp_max, 0.25, dt))
